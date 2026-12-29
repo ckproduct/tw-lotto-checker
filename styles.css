@@ -16,7 +16,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100vh; }
+body { margin: 0; }
+:root:has(#home:not([hidden])) { overscroll-behavior-y: none; }
 body:has(dialog[open]) { overflow: hidden; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; cursor: pointer; }
@@ -85,8 +86,11 @@ h1, h2, h3, p { margin: 0; }
   background: #edf0e6;
 }
 
-.home-heading { margin: 1.25rem 0 1rem; font-size: 1.15rem; }
 .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+
+@media (orientation: landscape) and (max-height: 28rem) {
+  .game-grid { max-width: 21rem; margin-inline: auto; }
+}
 
 .game-card {
   position: relative;
