@@ -1,0 +1,10 @@
+# Serve this file at https://ckproduct.github.io/robots.txt.
+# Search crawlers can read the noindex directive in the HTML.
+
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: meta-externalagent
+Disallow: /tw-lotto-checker$
+Disallow: /tw-lotto-checker/
