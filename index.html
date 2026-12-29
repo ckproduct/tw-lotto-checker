@@ -8,8 +8,19 @@
     <meta name="apple-mobile-web-app-title" content="台灣彩券對獎">
     <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css">
-    <script type="module" src="./app.js"></script>
+    <link id="site-styles" rel="stylesheet" href="./styles.css">
+    <script type="module">
+      const appUrl = new URL("./app.js", location.href);
+      const refresh = new URLSearchParams(location.search).get("refresh");
+      if (/^\d+$/.test(refresh)) {
+        appUrl.searchParams.set("refresh", refresh);
+        const styles = document.getElementById("site-styles");
+        const stylesUrl = new URL(styles.href);
+        stylesUrl.search = appUrl.search;
+        styles.href = stylesUrl.href;
+      }
+      import(appUrl.href);
+    </script>
     <title>台灣彩券對獎</title>
   </head>
   <body>
@@ -64,6 +75,18 @@
     </main>
 
     <div class="bottom-bar" aria-hidden="true"></div>
+
+    <div id="quick-actions" class="quick-actions">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="選單"
+        aria-expanded="false" aria-controls="quick-menu">
+        <span class="menu-dots" aria-hidden="true"></span>
+      </button>
+      <div id="quick-menu" class="quick-menu" hidden>
+        <button id="refresh-page" class="quick-action" type="button">
+          <span aria-hidden="true">↻</span> 更新
+        </button>
+      </div>
+    </div>
 
     <dialog id="picker" aria-labelledby="picker-heading">
       <form id="picker-form" method="dialog" class="picker-form">

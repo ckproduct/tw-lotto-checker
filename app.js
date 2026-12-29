@@ -1,4 +1,7 @@
-import { GAMES, MAIN_COUNT, matchTicket, sanitizeState, sorted, validSelection } from "./lottery.js";
+const appUrl = new URL(import.meta.url);
+const rulesUrl = new URL("./lottery.js", appUrl);
+rulesUrl.search = appUrl.search;
+const { GAMES, MAIN_COUNT, matchTicket, sanitizeState, sorted, validSelection } = await import(rulesUrl.href);
 
 const SITE_TITLE = "台灣彩券對獎";
 const STORAGE_KEY = "tw-lotto-checker:v1";
@@ -7,6 +10,9 @@ const format = (number) => String(number).padStart(2, "0");
 const amountFormatter = new Intl.NumberFormat("zh-TW");
 const formatAmount = (amount) => `${amountFormatter.format(amount)} 元`;
 
+const quickActions = find("quick-actions");
+const quickMenu = find("quick-menu");
+const menuToggle = find("menu-toggle");
 const dialog = find("picker");
 const firstZone = find("first-zone");
 const secondZone = find("second-zone");
@@ -68,6 +74,11 @@ function balls(main, extra, extraLabel) {
 }
 
 const empty = (text) => `<p class="empty">${text}</p>`;
+
+function setMenuOpen(open) {
+  quickMenu.hidden = !open;
+  menuToggle.setAttribute("aria-expanded", String(open));
+}
 
 function renderGame() {
   if (!gameKey) return;
@@ -140,6 +151,7 @@ function renderGame() {
 }
 
 function showPage(focus = false) {
+  setMenuOpen(false);
   if (dialog.open) dialog.close();
   const route = location.hash.slice(1);
   gameKey = Object.hasOwn(GAMES, route) ? route : null;
@@ -163,6 +175,7 @@ function numberButtons(max) {
 }
 
 function openPicker(mode, ticket = null) {
+  setMenuOpen(false);
   const isDraw = mode === "draw";
   const game = GAMES[gameKey];
   const original = isDraw ? state[gameKey].draw : ticket;
@@ -257,6 +270,21 @@ async function commitPicker(apply, focusTarget) {
   renderGame();
   find(focusTarget).focus({ preventScroll: true });
 }
+
+menuToggle.addEventListener("click", () => setMenuOpen(quickMenu.hidden));
+find("refresh-page").addEventListener("click", () => {
+  const url = new URL(location.href);
+  url.searchParams.set("refresh", String(Date.now()));
+  location.replace(url.href);
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!quickMenu.hidden && !quickActions.contains(event.target)) setMenuOpen(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || quickMenu.hidden) return;
+  setMenuOpen(false);
+  menuToggle.focus();
+});
 
 find("add-ticket").addEventListener("click", () => openPicker("add"));
 find("set-draw").addEventListener("click", () => openPicker("draw"));
