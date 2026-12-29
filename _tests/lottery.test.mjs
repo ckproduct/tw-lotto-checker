@@ -6,30 +6,36 @@ const regularDraw = [31, 2, 17, 4, 5, 6];
 const misses = [11, 12, 13, 14, 15, 16];
 
 const powerCases = [
-  ["未中獎", null, null],
-  ["第一區中 1 顆", null, "普獎"],
-  ["第一區中 2 顆", null, "捌獎"],
-  ["第一區中 3 顆", "玖獎", "柒獎"],
-  ["第一區中 4 顆", "陸獎", "伍獎"],
-  ["第一區中 5 顆", "肆獎", "參獎"],
-  ["第一區中 6 顆", "貳獎", "頭獎"],
+  [[null, null], [null, null]],
+  [[null, null], ["普獎", 100]],
+  [[null, null], ["捌獎", 200]],
+  [["玖獎", 100], ["柒獎", 400]],
+  [["陸獎", 800], ["伍獎", 4_000]],
+  [["肆獎", 20_000], ["參獎", 150_000]],
+  [["貳獎", null], ["頭獎", null]],
 ];
 
-for (const [hits, [name, withoutExtra, withExtra]] of powerCases.entries()) {
-  test(`威力彩：${name}，依第二區判定`, () => {
+for (const [hits, [withoutExtra, withExtra]] of powerCases.entries()) {
+  test(`威力彩：第一區中 ${hits} 顆，依第二區判定獎別和固定金額`, () => {
     const draw = { main: regularDraw, extra: 2 };
     const main = [...regularDraw.slice(0, hits), ...misses.slice(hits)];
-    assert.equal(matchTicket("power", { main, extra: 8 }, draw).prize, withoutExtra);
+    const unmatched = matchTicket("power", { main, extra: 8 }, draw);
+    assert.deepEqual([unmatched.prize, unmatched.fixedAmount], withoutExtra);
     const matched = matchTicket("power", { main, extra: 2 }, draw);
-    assert.equal(matched.prize, withExtra);
+    assert.deepEqual([matched.prize, matched.fixedAmount], withExtra);
     assert.deepEqual([...matched.hits], regularDraw.slice(0, hits));
     assert.equal(matched.extraHit, true);
   });
 }
 
 const lottoCases = [
-  [null, null], [null, null], [null, "柒獎"], ["普獎", "陸獎"],
-  ["伍獎", "肆獎"], ["參獎", "貳獎"], ["頭獎", null],
+  [[null, null], [null, null]],
+  [[null, null], [null, null]],
+  [[null, null], ["柒獎", 400]],
+  [["普獎", 400], ["陸獎", 1_000]],
+  [["伍獎", 2_000], ["肆獎", null]],
+  [["參獎", null], ["貳獎", null]],
+  [["頭獎", null], null],
 ];
 
 for (const [hits, [withoutExtra, withExtra]] of lottoCases.entries()) {
@@ -37,12 +43,12 @@ for (const [hits, [withoutExtra, withExtra]] of lottoCases.entries()) {
     const draw = { main: regularDraw, extra: 49 };
     const main = [...regularDraw.slice(0, hits), ...misses.slice(hits)];
     const unmatched = matchTicket("lotto", { main, extra: null }, draw);
-    assert.equal(unmatched.prize, withoutExtra);
+    assert.deepEqual([unmatched.prize, unmatched.fixedAmount], withoutExtra);
     assert.equal(unmatched.extraHit, false);
     if (hits === 6) return;
     main[5] = 49;
     const matched = matchTicket("lotto", { main, extra: null }, draw);
-    assert.equal(matched.prize, withExtra);
+    assert.deepEqual([matched.prize, matched.fixedAmount], withExtra);
     assert.equal(matched.hits.size, hits);
     assert.equal(matched.extraHit, true);
   });

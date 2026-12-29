@@ -4,6 +4,8 @@ const SITE_TITLE = "台灣彩券對獎";
 const STORAGE_KEY = "tw-lotto-checker:v1";
 const find = (id) => document.getElementById(id);
 const format = (number) => String(number).padStart(2, "0");
+const amountFormatter = new Intl.NumberFormat("zh-TW");
+const formatAmount = (amount) => `${amountFormatter.format(amount)} 元`;
 
 const dialog = find("picker");
 const firstZone = find("first-zone");
@@ -102,10 +104,16 @@ function renderGame() {
   }
 
   const matches = tickets.map((ticket) => matchTicket(gameKey, ticket, draw));
+  const fixedTotal = matches.reduce((total, match) => total + (match.fixedAmount ?? 0), 0);
   winCount.textContent = `${matches.filter((match) => match.prize).length} / ${tickets.length} 組中獎`;
   winCount.hidden = false;
-  results.innerHTML = tickets.map((ticket, index) => {
-    const { hits, extraHit, prize } = matches[index];
+  const summary = fixedTotal > 0 ? `
+    <div class="payout-summary">
+      <p class="payout-total"><span>固定獎金合計</span><strong>${formatAmount(fixedTotal)}</strong></p>
+      <p class="muted">表定稅前金額，實際以當期公告為準。</p>
+    </div>` : "";
+  const rows = tickets.map((ticket, index) => {
+    const { hits, extraHit, prize, fixedAmount } = matches[index];
     const mainBalls = sorted(ticket.main).map((number) => {
       if (hits.has(number)) return ball(number, "ball-hit", "命中");
       if (gameKey === "lotto" && extraHit && number === draw.extra) {
@@ -122,9 +130,13 @@ function renderGame() {
         <span class="result-status ${prize ? "winner" : ""}">${prize ?? "未中獎"}</span>
       </div>
       <div class="balls">${mainBalls}${extraBall}</div>
-      <p class="muted result-note">命中 ${hits.size} 顆${extraHit ? `＋${extraLabel}` : ""}</p>
+      <div class="result-details">
+        <p class="muted">命中 ${hits.size} 顆${extraHit ? `＋${extraLabel}` : ""}</p>
+        ${prize ? `<p class="result-payout">${fixedAmount === null ? "獎金依當期公告" : formatAmount(fixedAmount)}</p>` : ""}
+      </div>
     </article>`;
   }).join("");
+  results.innerHTML = summary + rows;
 }
 
 function showPage(focus = false) {

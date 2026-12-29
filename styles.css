@@ -253,7 +253,23 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .result-status.winner { background: var(--gold-soft); color: #503704; }
-.result-note { margin-top: .35rem; }
+.result-details, .payout-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .15rem .6rem;
+}
+.result-details { margin-top: .35rem; }
+.result-payout { color: var(--pine); font-size: .87rem; font-weight: 800; }
+.payout-summary {
+  margin: .15rem 0 .6rem;
+  padding: .65rem .75rem;
+  border-radius: .75rem;
+  background: var(--green-soft);
+}
+.payout-total { margin-bottom: .15rem; color: var(--pine); font-size: .87rem; font-weight: 750; }
+.payout-total strong { font-size: 1.15rem; }
 .win-count { color: var(--pine); font-size: .82rem; font-weight: 750; }
 .notice {
   margin-bottom: .65rem;
