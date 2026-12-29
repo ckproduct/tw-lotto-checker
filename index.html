@@ -2,16 +2,98 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#083c3b">
+    <meta name="apple-mobile-web-app-title" content="台灣彩券對獎">
     <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
-    <meta name="apple-mobile-web-app-title" content="台灣彩券對獎">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
     <title>台灣彩券對獎</title>
   </head>
   <body>
-    <main>
-      <h1>台灣彩券對獎</h1>
+    <header class="top-bar">
+      <div class="bar-inner">
+        <a id="home-link" class="back-link" href="#" aria-label="返回首頁" hidden></a>
+        <h1 id="page-title" tabindex="-1">台灣彩券對獎</h1>
+      </div>
+    </header>
+
+    <main class="page">
+      <p id="storage-notice" class="notice" role="status" hidden></p>
+      <section id="home" aria-labelledby="game-heading">
+        <h2 id="game-heading" class="home-heading">選擇玩法</h2>
+        <div class="game-grid">
+          <a class="game-card power-card" href="#power">
+            <span class="game-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="game-name">威力彩</span>
+            <span class="game-detail">第一區 6 碼・第二區 1 碼</span>
+          </a>
+          <a class="game-card lotto-card" href="#lotto">
+            <span class="game-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="game-name">大樂透</span>
+            <span class="game-detail">6 個投注號碼</span>
+          </a>
+        </div>
+      </section>
+
+      <div id="game" class="game-sections" hidden>
+        <section class="panel" aria-labelledby="tickets-heading">
+          <div class="panel-header">
+            <h2 id="tickets-heading">我的號碼</h2>
+            <button id="add-ticket" class="button button-soft" type="button">＋ 新增</button>
+          </div>
+          <div id="tickets"></div>
+        </section>
+        <section class="panel" aria-labelledby="draw-heading">
+          <div class="panel-header">
+            <h2 id="draw-heading">開獎號碼</h2>
+            <button id="set-draw" class="button button-soft" type="button">設定</button>
+          </div>
+          <div id="draw"></div>
+        </section>
+        <section class="panel" aria-labelledby="results-heading">
+          <div class="panel-header">
+            <h2 id="results-heading">對獎結果</h2>
+            <span id="win-count" class="win-count" hidden></span>
+          </div>
+          <div id="results"></div>
+        </section>
+      </div>
+      <noscript>請啟用 JavaScript 以儲存號碼和對獎。</noscript>
     </main>
+
+    <div class="bottom-bar" aria-hidden="true"></div>
+
+    <dialog id="picker" aria-labelledby="picker-heading">
+      <form id="picker-form" method="dialog" class="picker-form">
+        <header class="picker-header">
+          <div>
+            <h2 id="picker-heading"></h2>
+            <p id="picker-instructions" class="muted"></p>
+          </div>
+          <button id="close-picker" class="close-button" type="button" aria-label="取消選號">×</button>
+        </header>
+        <div class="picker-body">
+          <div id="selection" class="selection" aria-hidden="true"></div>
+          <section aria-labelledby="first-zone-label">
+            <div class="zone-header">
+              <h3 id="first-zone-label"></h3>
+              <span id="selection-count" aria-live="polite"></span>
+            </div>
+            <div id="first-zone" class="number-grid"></div>
+          </section>
+          <section id="second-zone-section" class="second-zone" aria-labelledby="second-zone-label" hidden>
+            <div class="zone-header"><h3 id="second-zone-label">第二區</h3><span>選 1 顆</span></div>
+            <div id="second-zone" class="number-grid"></div>
+          </section>
+        </div>
+        <footer class="picker-footer">
+          <button id="reset-picker" class="button button-quiet" type="button">清空</button>
+          <button id="save-picker" class="button button-primary" type="submit" disabled>確定</button>
+        </footer>
+      </form>
+    </dialog>
   </body>
 </html>
